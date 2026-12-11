@@ -1,0 +1,92 @@
+{
+  "harness": "gemini_cli",
+  "_comment": "Google Gemini CLI. Current hooks (settings.json `hooks`): SessionStart, BeforeAgent, BeforeTool, AfterTool, AfterAgent, PreCompress, Notification, SessionEnd -- snake_case payloads on stdin. Reasoning ('thoughts') is read from the session file named by transcript_path. Older camelCase names are kept for compatibility.",
+  "events": {
+    "BeforeAgent": "prompt",
+    "AfterAgent": "turn_end",
+    "BeforeTool": "tool_pre",
+    "AfterTool": "tool_post",
+    "PreCompress": "compact",
+    "SessionStart": "session_start",
+    "SessionEnd": "session_end",
+    "UserPromptSubmit": "prompt",
+    "BeforeToolCall": "tool_pre",
+    "PreToolUse": "tool_pre",
+    "AfterToolCall": "tool_post",
+    "PostToolUse": "tool_post",
+    "ToolCallError": "tool_error",
+    "ModelResponse": "turn_end",
+    "AgentFinish": "turn_end",
+    "Notification": "notification",
+    "Compress": "compact"
+  },
+  "fields": {
+    "session_id": [
+      "sessionId",
+      "session_id",
+      "conversationId"
+    ],
+    "cwd": [
+      "cwd",
+      "workspaceDir",
+      "targetDir"
+    ],
+    "model": [
+      "model",
+      "modelName",
+      "config.model"
+    ],
+    "prompt": [
+      "prompt",
+      "userPrompt",
+      "text"
+    ],
+    "response": [
+      "prompt_response",
+      "responseText",
+      "modelResponse",
+      "text"
+    ],
+    "tool_name": [
+      "tool_name",
+      "toolCall.name",
+      "toolName",
+      "name"
+    ],
+    "tool_use_id": [
+      "toolCall.callId",
+      "callId",
+      "toolCallId"
+    ],
+    "tool_input": [
+      "tool_input",
+      "toolCall.args",
+      "args",
+      "toolArgs"
+    ],
+    "tool_response": [
+      "tool_response",
+      "toolCall.response",
+      "response",
+      "resultDisplay"
+    ],
+    "error": [
+      "error",
+      "errorMessage",
+      "toolCall.error"
+    ],
+    "permission_mode": [
+      "approvalMode",
+      "config.approvalMode"
+    ],
+    "message": [
+      "message"
+    ],
+    "source": [
+      "reason",
+      "trigger",
+      "source",
+      "notification_type"
+    ]
+  }
+}

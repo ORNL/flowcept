@@ -32,7 +32,7 @@ launch.json
 .vscode/
 **/*.err
 **/*.out
-core.*
+core.[0-9]*
 *.csv
 flowcept_code_assistants_memory.md
 uv.lock
@@ -46,6 +46,8 @@ SKILL.md
 SKILLS.md
 **/SKILL.md
 **/SKILLS.md
+# ...except the skills shipped with the Flowcept plugin (tests read them).
+!plugins/flowcept/skills/**/SKILL.md
 .cursor/rules/
 .claude/
 input_data/

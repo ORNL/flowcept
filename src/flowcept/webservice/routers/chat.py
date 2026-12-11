@@ -11,7 +11,6 @@ from sse_starlette.sse import EventSourceResponse
 
 from flowcept.commons.flowcept_logger import FlowceptLogger
 from flowcept.configs import AGENT_API_KEY, AGENT_CHAT_ENABLED
-from flowcept.agents.chat_orchestration.chat_orchestrator_service import run_chat
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -67,6 +66,23 @@ def get_chat_llm():
                 "Please verify your credentials, API URL, and internet connection."
             ),
         ) from e
+
+
+def run_chat(llm, **kwargs):
+    """Run the chat orchestrator, imported lazily so the route exists without the LLM extras.
+
+    The orchestrator needs ``flowcept[llm_agent]`` (LangChain, LangGraph, MCP). Importing it at
+    module load would drop ``/api/v1/chat`` from the app, and from the generated OpenAPI spec,
+    whenever those optional packages are missing.
+    """
+    try:
+        from flowcept.agents.chat_orchestration.chat_orchestrator_service import run_chat as _run_chat
+    except ImportError as e:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Chat dependencies are not installed ({e}). Install them with `pip install flowcept[llm_agent]`.",
+        ) from e
+    return _run_chat(llm, **kwargs)
 
 
 @router.post("")
