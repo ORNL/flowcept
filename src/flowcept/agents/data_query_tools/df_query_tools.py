@@ -123,6 +123,13 @@ def execute_df_code(user_code: str, df) -> ToolResult:
     return run_df_code(user_code=user_code, df=df)
 
 
+def _parse_plot_response(response: str) -> dict:
+    parsed = safe_json_parse(response)
+    if isinstance(parsed, dict):
+        return parsed
+    raise ValueError("Expected a JSON object with result_code and plot_code")
+
+
 def generate_plot_code(
     llm,
     query,
@@ -171,7 +178,7 @@ def generate_plot_code(
 
     result_code, plot_code, description = None, None, ""
     try:
-        parsed = safe_json_parse(response)
+        parsed = _parse_plot_response(response)
         result_code = parsed["result_code"]
         plot_code = parsed["plot_code"]
         description = parsed.get("description", "")
@@ -180,7 +187,7 @@ def generate_plot_code(
         if tool_response.code != 201:
             return ToolResult(code=499, result=tool_response.result)
         try:
-            parsed = safe_json_parse(tool_response.result)
+            parsed = _parse_plot_response(tool_response.result)
             result_code = parsed.get("result_code")
             plot_code = parsed.get("plot_code")
             description = parsed.get("description", "")

@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pandas as pd
 
 from flowcept.agents import ToolResult
+from flowcept.agents.data_query_tools.pandas_utils import safe_json_parse
 from flowcept.commons.flowcept_logger import FlowceptLogger
 from flowcept.configs import AGENT, INSTRUMENTATION_ENABLED, MQ_ENABLED, AGENT_API_KEY
 from flowcept.flowcept_api.flowcept_controller import Flowcept
@@ -490,6 +491,38 @@ class TestSchemaIntrospection(unittest.TestCase):
         # SCHEMA_CONTEXT is populated in the module; check it is the same object.
         from flowcept.agents.provenance_schema_manager import static_schema_builder as si
         self.assertIs(SCHEMA_CONTEXT, si.SCHEMA_CONTEXT)
+
+
+@pytest.mark.parametrize(
+    "response, expected",
+    [
+        ('``` { "x": 42 } ```', {"x": 42}),
+        (
+            '```json\n{"result_code": "result = df", "plot_code": "df.plot()"}\n```',
+            {"result_code": "result = df", "plot_code": "df.plot()"},
+        ),
+        ("``` JSON\r\n[1, 2]\r\n```", [1, 2]),
+        ('"y": 99', {"y": 99}),
+    ],
+)
+def test_safe_json_parse(response, expected):
+    assert safe_json_parse(response) == expected
+
+
+def test_safe_json_parse_rejects_invalid_fenced_json():
+    with pytest.raises(ValueError):
+        safe_json_parse('```json\n{"x": }\n```')
+
+
+@pytest.mark.parametrize("first_response", ["invalid", "```json\n[]\n```"])
+def test_plot_rejects_array_after_json_repair(first_response):
+    from langchain_core.runnables import RunnableLambda
+    from flowcept.agents.data_query_tools.df_query_tools import generate_plot_code
+
+    responses = iter([first_response, "```json\n[]\n```"])
+    llm = RunnableLambda(lambda prompt: next(responses))
+    result = generate_plot_code(llm, "Plot x", {}, {}, pd.DataFrame({"x": [1, 2]}))
+    assert result.code == 405
 
 
 class TestRefactoredAgentStructure(unittest.TestCase):
