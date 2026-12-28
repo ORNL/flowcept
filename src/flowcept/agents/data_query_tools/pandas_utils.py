@@ -161,12 +161,8 @@ def safe_json_parse(text):
     r"""
     Safely parse a string into a JSON object with minimal error recovery.
 
-    This function attempts to parse the given text as JSON. If the
-    initial parsing fails, it tries to fix common issues such as:
-
-    - Leading/trailing whitespace
-    - Surrounding backticks (e.g., Markdown-formatted JSON)
-    - Missing opening/closing braces
+    Strip Markdown fences with an optional JSON language tag before
+    parsing. If parsing fails, try adding missing object braces.
 
     Parameters
     ----------
@@ -193,7 +189,7 @@ def safe_json_parse(text):
 
     With backticks and whitespace:
 
-    >>> safe_json_parse("``` { \\"x\\": 42 } ```")
+    >>> safe_json_parse('``` { "x": 42 } ```')
     {'x': 42}
 
     Missing braces:
@@ -201,11 +197,13 @@ def safe_json_parse(text):
     >>> safe_json_parse('"y": 99')
     {'y': 99}
     """
+    text = text.strip()
+    if text[:3] == "```" and text[-3:] == "```":
+        text = re.sub(r"^[ \t]*json\s+", "", text[3:-3], flags=re.IGNORECASE).strip()
     try:
         return json.loads(text)
     except json.JSONDecodeError:
-        # Try to fix common issues
-        text = text.strip().strip("`")  # remove backticks or whitespace
+        text = text.strip("`").strip()
         if not text.startswith("{"):
             text = "{" + text
         if not text.endswith("}"):
