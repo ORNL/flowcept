@@ -1,7 +1,7 @@
 /** SSE hook for the /api/v1/stream endpoints: cursor resume, backoff reconnect, tab-pause. */
 
 import { useEffect, useRef } from "react";
-import { fetchEventSource } from "@microsoft/fetch-event-source";
+import { fetchEventSource } from "fetch-sse-kit";
 import { API_BASE } from "./client";
 
 interface StreamOptions<T> {

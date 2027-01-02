@@ -12,7 +12,6 @@
     "gen-api-types": "openapi-typescript http://${VITE_API_HOST:-localhost}:${VITE_API_PORT:-5000}/openapi.json -o src/api/types.gen.ts"
   },
   "dependencies": {
-    "@microsoft/fetch-event-source": "^2.0.1",
     "@tanstack/react-query": "^5.62.0",
     "@tanstack/react-router": "^1.95.0",
     "@tanstack/react-table": "^8.20.0",
@@ -29,7 +28,8 @@
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.0",
     "zod": "^3.24.0",
-    "zustand": "^5.0.0"
+    "zustand": "^5.0.0",
+    "fetch-sse-kit": "^0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
